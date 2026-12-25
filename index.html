@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Merit Badge Book</title>
+<meta name="description" content="Track merit badges, ranks and patches with your club.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Badge Book"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#ffd23f">
+<style>
+@font-face{font-family:"Young Serif";src:url(fonts/young-serif-latin-ext-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+100-2FF,U+1E00-1EFF}
+@font-face{font-family:"Young Serif";src:url(fonts/young-serif-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0-FF,U+2000-20FF,U+2122,U+2212}
+@font-face{font-family:"Figtree";src:url(fonts/figtree-latin-ext-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+100-2FF,U+1E00-1EFF}
+@font-face{font-family:"Figtree";src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0-FF,U+2000-20FF,U+2122,U+2212}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2a33);--ink:light-dark(#17303a,#f3f6f1);--soft:light-dark(#4d646d,#b3c8cb);--line:light-dark(#d9e2e3,#28505b);--sky:light-dark(#ffd23f,#124754);--pale:light-dark(#fff6d6,#12363f);--sea:#1f7a8c;--red:#c4242f;--rt:light-dark(#c4242f,#ff9a90);--mauve:light-dark(#8fa5ab,#5d808a);--sun:#ffd23f;--k:#17303a;--se:"Young Serif",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.se{font-family:var(--se);font-weight:400;line-height:1.1;margin:0}
+p{margin:0}.in{max-width:1060px;margin:auto;padding-inline:20px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:22px;border:1.5px solid var(--mauve);background:var(--bg);padding:8px 18px;font-weight:600}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+input[type=text],input[type=search],input[type=date],input[type=number],textarea,select{width:100%;min-height:46px;border:1.5px solid var(--mauve);border-radius:12px;background:var(--bg);padding:9px 14px;font-weight:400}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none;margin:0}
+:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+a{color:inherit}[hidden]{display:none!important}.soft{color:var(--soft)}.sm{font-size:14px}
+svg.i{width:20px;height:20px;fill:currentColor;flex:none;vertical-align:-4px}
+svg.c{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.em{width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:var(--sea);color:#fff;padding:7px;flex:none;display:block}
+.bar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--sea)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sky);padding-top:20px}
+header .t{display:flex;gap:16px;justify-content:space-between;align-items:center}h1{font-size:clamp(25px,5vw,44px)}
+#meb{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;max-width:45%}#meb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rk{text-align:center;margin-top:20px}
+#rib{display:inline-block;background:var(--red);color:#fff;font-size:clamp(21px,4vw,28px);padding:9px 44px 11px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%,16px 50%)}
+#rank{margin-top:8px}
+#houses{display:flex;align-items:end;margin-top:8px}#houses div{flex:1}#houses svg{display:block;width:100%;height:clamp(104px,17vw,170px)}
+#sea{background:var(--sea);color:#fff}#sea .in{display:flex;font-size:13px;line-height:30px;text-align:center}#sea b{flex:1;font-weight:500}#sea .on{color:var(--sun);font-weight:700}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1.5px solid var(--line)}
+nav .in{display:flex;justify-content:center;gap:clamp(8px,5vw,48px)}nav button{border:0;border-radius:0;background:none;padding:14px 8px;color:var(--soft);border-bottom:3px solid transparent}
+nav [aria-current=true]{color:var(--rt);border-color:var(--red)}
+#msg{background:var(--k);color:#fff;padding:10px 0;font-weight:500}
+main{padding-block:28px 80px}main h2{font-size:30px}
+</style>
+<header><div class="in"><div class="t"><div><h1>Merit Badge Book</h1><p id="bk-t"></p></div><button id="meb" hidden></button></div><div id="rk"><p id="rib" class="se">Mute Swan</p><p id="rank">No badges yet</p></div><div id="houses"></div></div><div id="sea"><div class="in" id="nums"></div></div></header>
+<div id="msg" role="status"><p class="in" id="msgt">Opening your badge book…</p></div>
+<nav aria-label="Main"><div class="in"><button id="n-badges" data-v="badges"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg><span>Badges</span></button><button id="n-patches" data-v="patches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.200 7 7.500.8-5.600 5.100 1.600 7.500L12 17.600 5.300 21.400l1.600-7.500L1.300 8.800 8.800 8z"/></svg><span>Patches</span></button><button id="n-banner" data-v="banner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h16v20l-8-5-8 5z"/></svg><span>Banner</span></button><button id="n-club" data-v="club"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM17 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM1 20c0-9 14-9 14 0zM16.500 20c0-3-1-5-2.500-6.300 4-1.500 9 .300 9 6.300z"/></svg><span>Club</span></button><button id="n-profile" data-v="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM2 22c0-11 20-11 20 0z"/></svg><span>Profile</span></button></div></nav>
+<main class="in">
+<style>
+#pick{white-space:nowrap}#tools{display:flex;gap:12px;flex-wrap:wrap}#q{flex:1 1 260px;border-radius:23px!important;padding-inline:20px!important}#sy{flex:0 1 190px;border-radius:23px}
+#chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#chips button{border-color:var(--line);padding-inline:16px}#chips [aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+@media(max-width:480px){#chips{gap:6px}#chips button{padding-inline:12px;font-size:15px}#pick{flex:1 0 auto}#sy{flex:1 1 130px}}
+#next{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:22px;padding:14px 18px;background:var(--pale);border-radius:16px}#next button{flex:none}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:28px 14px;margin-top:28px}
+@media(min-width:900px){#tiles{grid-template-columns:repeat(6,1fr)}}
+#tiles button{border:0;background:none;border-radius:16px;padding:6px 2px;display:grid;justify-items:center;gap:3px;align-content:start}
+#tiles i{width:92px;height:92px;border-radius:50%;color:#fff;padding:21px;margin:6px 0 12px;outline:3px solid var(--line);outline-offset:4px}
+#tiles button:hover i{outline-color:var(--mauve)}#tiles .has i{outline:5px solid var(--sun)}#tiles .has .sm{color:var(--ink);font-weight:700!important}
+#tiles .se{font-size:20px}
+.ch{display:flex;align-items:center;gap:16px;margin:28px 0 8px}.ch i{width:60px;height:60px;border-radius:50%;color:#fff;padding:14px;flex:none}
+#list ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:44px}#list li{border-top:1px solid var(--line)}
+.row{display:flex;gap:14px;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:15px 0;font-weight:400;align-items:start}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--mauve);flex:none;display:grid;place-items:center;margin-top:1px}.dot svg{width:15px!important;height:15px!important;vertical-align:0!important}
+.done .dot{background:var(--red);border-color:var(--red);color:#fff}.plan .dot{background:var(--sun)}
+.row .x{flex:1;display:grid;gap:3px}.row strong{font-size:17px}.row .ic{display:flex;gap:5px;color:var(--soft)}.row .bar{margin-top:4px}
+</style>
+<section id="v-badges"><div id="tools"><input type="search" id="q" placeholder="Search badges" aria-label="Search badges"><select id="sy" aria-label="Patch"><option value="">Any patch</option></select><button id="pick">Surprise me</button></div>
+<div id="chips"><button data-st="" aria-pressed="true">All</button><button data-st="plan" aria-pressed="false">My picks</button><button data-st="prog" aria-pressed="false">Started</button><button data-st="done" aria-pressed="false">Earned</button></div>
+<input type="hidden" id="cat" value=""><input type="hidden" id="st" value=""><div id="goal"></div><div id="next" hidden></div><div id="tiles"></div><div id="list"></div></section>
+<style>
+#pat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px;margin:18px 0 44px}
+#pat article{background:var(--pale);border-radius:20px;padding:22px;display:grid;gap:6px;align-content:start;justify-items:center;text-align:center}#pat .won{background:var(--sun);color:var(--k)}#pat .won *{color:inherit}
+#pat .big{font-size:34px}#pat svg.i{width:44px;height:44px;color:var(--rt)}#pat h3{font-size:22px}#pat .bar{width:100%;margin:6px 0}
+.ck{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 0;font-weight:400}#off{margin:10px 0}
+#ranks{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0 44px}#ranks li{padding:7px 15px;border-radius:20px;border:1.5px solid var(--line);color:var(--soft)}#ranks .on{background:var(--red);border-color:var(--red);color:#fff}
+</style>
+<section id="v-patches" hidden><h2>Patches</h2><div id="pat"></div><h2>Ranks</h2><ol id="ranks"></ol>
+<h2>Still to log with the club</h2><p class="soft" style="max-width:66ch;margin-top:8px">Patches are mailed from the club's own <a id="b-link">Merit Tracker</a>, so log each badge there too, by <span id="b-close"></span>. Tick it here once you have.</p><div id="off"></div><button id="copy">Copy this list</button></section>
+<style>
+#mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px 36px;margin:18px 0 44px}#mem>div{display:flex;gap:14px;align-items:center}#mem>div>div{flex:1}#mem strong,#feed strong{overflow-wrap:anywhere}#mem .bar{margin-top:6px}
+#say{display:flex;gap:10px;margin-top:16px}#say input{border-radius:23px}#say button{flex:none}
+#feed{list-style:none;padding:0;margin:18px 0}#feed li{border-top:1px solid var(--line);padding:16px 0;display:flex;gap:14px;align-items:center}#feed li>div{flex:1}
+#feed q{display:block;quotes:none;margin-top:3px;overflow-wrap:anywhere}#feed button{flex:none}#feed .me{background:var(--sun);color:var(--k);border-color:var(--sun)}
+</style>
+<style>
+#bn{margin:22px auto 0;max-width:760px;background:#c4242f;color:#fff;padding:26px 22px 90px;position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 60px),50% 100%,0 calc(100% - 60px));border-top:16px solid #7a4a22}
+#bn section{padding-bottom:26px;text-align:center}#bn section+section{border-top:2px dashed #fff9;padding-top:26px}
+#bn .rb{display:inline-block;background:#ffd23f;color:#17303a;font-size:25px;padding:8px 40px 10px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%)}#bn .rkk{margin-top:8px;font-weight:600}
+#bn .pt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}#bn .pt b{background:#fff;color:#a01822;border-radius:18px;padding:5px 14px;font-size:14px}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:18px 8px;margin-top:20px}.pins button{background:none;border:0;border-radius:12px;padding:4px 0;display:grid;justify-items:center;align-content:start;gap:7px;font-size:13px;line-height:1.25;color:#fff;overflow-wrap:anywhere}
+.pins i{width:62px;height:62px;border-radius:50%;border:3px solid #fff;padding:13px;color:#fff;box-shadow:0 3px 0 #0003}.pins .none{grid-column:1/-1;padding:16px 0}.pins button:focus-visible{outline-color:#ffd23f}
+</style>
+<section id="v-banner" hidden><h2>My banner</h2><p id="bn-n" class="soft" style="margin-top:6px"></p><div id="bn-s"></div><div id="bn"></div></section>
+<style>
+#v-profile{max-width:640px;margin:auto}#v-profile form,#v-profile .pc{background:var(--pale);border-radius:20px;padding:22px;display:grid;gap:15px;margin-top:16px}#v-profile h2{font-size:24px}#v-profile form button,#v-profile .pc button{justify-self:start}
+#v-profile input[type=email],#v-profile input[type=password]{width:100%;min-height:46px;border:1.5px solid var(--mauve);border-radius:12px;background:var(--bg);padding:9px 14px;font-weight:400}
+#ph{display:flex;align-items:center;gap:18px}#ph .em{width:84px;height:84px;padding:17px;border-width:4px}#ph h2{font-size:32px!important;overflow-wrap:anywhere}#g-n{max-width:130px}.say2{font-weight:600}.say2:empty{display:none}
+</style>
+<section id="v-profile" hidden><div id="ph"></div>
+<form id="jf"><h2>Profile</h2><label class="f">Your name<input type="text" id="jn" maxlength="40" autocomplete="nickname" required></label><label class="f">About me (optional, members can see it)<textarea id="jm" rows="2" maxlength="200"></textarea></label><fieldset id="ems"><legend>Your emblem</legend></fieldset><button class="go">Save profile</button></form>
+<form id="gf"><h2>Season goal</h2><label class="f">Badges to earn this season<input type="number" id="g-n" min="1" max="999" inputmode="numeric" required></label><label class="f">Why this goal? (optional, only you see it)<textarea id="g-w" rows="2" maxlength="400"></textarea></label><div class="tags"><button class="go">Save goal</button><button type="button" id="g-x" hidden>Remove goal</button></div></form>
+<div id="acct"></div></section>
+<section id="v-club" hidden><h2>Members</h2><div id="mem"></div><h2>Around the club</h2><form id="say"><input type="text" id="post" maxlength="280" placeholder="Write to the club" aria-label="Message to the club"><button class="go">Post</button></form><ul id="feed"></ul></section>
+<footer class="soft sm" style="border-top:1px solid var(--line);padding-top:18px;margin-top:52px">Goals are shortened; the page number on each badge points to the full wording.</footer>
+</main>
+<style>
+dialog{border:0;border-radius:24px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#06222ec0}#d,#jf{padding:24px;display:grid;gap:16px}#d .hd{display:flex;gap:12px;justify-content:space-between;align-items:start}#d .hd button{flex:none}#d h2{font-size:30px}
+label.f{display:grid;gap:6px;font-weight:600}#boxes{display:flex;flex-wrap:wrap;gap:7px}#boxes button{width:44px;padding:0;border-radius:50%;border-color:var(--mauve)}#boxes .on{background:var(--sea);border-color:var(--sea);color:#fff}
+#num{display:flex;gap:8px;max-width:260px}#num input{text-align:center}.tags{display:flex;flex-wrap:wrap;gap:6px 16px}
+#jt{background:var(--sky);text-align:center;padding:26px 24px 22px}#jt h2{font-size:32px;margin-bottom:8px}
+#ems{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;border:0;padding:0;margin:0}#ems legend{font-weight:600;padding:0 0 8px}#ems label{position:relative;aspect-ratio:1;border:1.5px solid var(--mauve);border-radius:50%;padding:20%;cursor:pointer}#ems input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}#ems label{color:#fff;border:0;outline:3px solid transparent;outline-offset:2px}#ems label:has(:checked){outline-color:var(--sun)}#ems label:has(:focus-visible){outline:3px solid var(--mauve);outline-offset:2px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--sun);color:#17303a;font-weight:600;padding:14px 22px;border-radius:26px;width:max-content;max-width:calc(100vw - 32px);z-index:9;border:2px solid #fff}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div id="d"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<style>
+#bk-t{font-weight:600;margin-top:3px}nav .in{gap:clamp(0px,4vw,44px)}#houses,#nums{justify-content:center}#houses div,#nums b{max-width:106px}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}header{padding-top:calc(20px + env(safe-area-inset-top))!important}nav{top:0;padding-top:0}
+@supports (padding:env(safe-area-inset-top)){body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--sky);z-index:4}nav{top:env(safe-area-inset-top)!important}}
+.locked{overflow:hidden}#net{position:sticky;bottom:0;z-index:5;background:var(--k);color:#fff;padding:10px 20px calc(10px + env(safe-area-inset-bottom));text-align:center}
+#auth{position:fixed;inset:0;z-index:20;overflow-y:auto;background:var(--sky);padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:grid;place-items:center}
+#auth .w{width:min(440px,100%)}#a-art svg{display:block;width:100%;height:auto}#auth .b{background:var(--bg);border-radius:0 0 24px 24px;padding:24px;border-top:14px solid var(--sea)}
+#auth .n{text-align:center;font-size:22px;margin-bottom:14px}#auth h2{font-size:30px;margin-bottom:6px}#a-form{display:grid;gap:15px;margin-top:18px}
+#a-ems{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}#a-ems label{position:relative;aspect-ratio:1;border-radius:50%;padding:20%;color:#fff;outline:3px solid transparent;outline-offset:2px}#a-ems label:has(:checked){outline-color:#e0a800}#a-ems label:has(:focus-visible){outline-color:var(--ink)}#a-ems input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+#auth input:not([type=radio]){width:100%;min-height:48px;border:1.5px solid var(--mauve);border-radius:12px;background:var(--bg);padding:9px 14px;font-weight:400}#auth input:disabled{opacity:.5}
+#a2h{background:var(--pale);border-radius:14px;padding:4px 16px;margin-top:16px}#a2h summary{font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}#a2h summary::-webkit-details-marker{display:none}#a2h summary::after{content:"+";font-size:24px;font-weight:400}#a2h[open] summary::after{content:"\2212"}#a2h ol{margin:0;padding:0 0 12px 22px}#a2h button{margin-bottom:12px}#a-err{background:#c4242f;color:#fff;border-radius:12px;padding:10px 14px}.lk{border:0;background:none;text-decoration:underline;padding:4px}#a-pre{background:var(--pale);border-radius:12px;padding:10px 14px;margin-top:14px}
+#mod .in2{padding:24px;display:grid;gap:12px}#mem .ab{display:block;font-size:15px;color:var(--soft);overflow-wrap:anywhere}.more{border:0!important;background:none!important;color:var(--soft);padding:8px 4px!important;font-weight:500}
+@media(max-width:480px){#feed li{flex-wrap:wrap}#feed li>div{flex:1 1 60%}#feed .more{margin-left:auto}}
+#goal>*{width:100%;margin-top:22px}#goal button{border-style:dashed;min-height:52px}#goal .gb{display:block;border:0;border-radius:16px;background:var(--pale);text-align:left;padding:14px 18px;font-weight:400}#goal .gb span{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:9px}#goal .bar{height:10px;border-radius:5px;background:var(--line)}#goal .bar i{background:var(--red)}
+#bn-s{display:grid;grid-template-columns:repeat(3,1fr);max-width:760px;margin:18px auto 0;text-align:center}#bn-s b{display:block;font:400 34px/1.1 "Young Serif",Georgia,serif;color:var(--rt)}#bn-s div+div{border-left:1.5px solid var(--line)}
+nav svg{display:none}nav button{white-space:nowrap}
+@media(max-width:700px){
+nav{position:fixed!important;top:auto!important;bottom:0;left:0;right:0;border:0;border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}nav .in{gap:0;padding:0}nav button{flex:1;max-width:none!important;padding:8px 0 7px;border-bottom:0;border-top:3px solid transparent;font-size:13px;display:grid;justify-items:center;gap:3px;min-height:58px}nav svg{display:block;width:22px;height:22px;fill:currentColor}
+body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}#net{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));padding-bottom:10px}#toast{bottom:calc(80px + env(safe-area-inset-bottom))}main{padding-bottom:36px}
+body:not([data-view=badges]) :is(#rk,#houses,#nums){display:none}body:not([data-view=badges]) header .t{padding-bottom:16px}body:not([data-view=badges]) #sea{height:8px}
+#v-profile form,#v-profile .pc{padding:18px}#v-profile :is(form>button,.pc>button){justify-self:stretch}}
+</style>
+<div id="net" role="status" hidden></div>
+<div id="auth" hidden><div class="w"><p class="se n" style="color:light-dark(#17303a,#fff4c9)">Merit Badge Book</p><div id="a-art" aria-hidden="true"></div><div class="b"><h2 id="a-h"></h2><p id="a-p" class="soft"></p><p id="a-pre" hidden><strong>Preview.</strong> Accounts aren't connected yet, so this stays on this device.</p>
+<details id="a2h" hidden><summary>Put it on your phone first</summary><div id="a2h-t"></div></details><form id="a-form"><label class="f" id="w-name">Your name<input id="a-name" maxlength="40" autocomplete="nickname"></label><label class="f" id="w-email">Email<input id="a-email" type="email" required autocomplete="username" autocapitalize="none"></label><label class="f" id="w-pass">Password<input id="a-pass" type="password" required minlength="8"><span id="a-hint" class="soft sm" style="font-weight:400">At least 8 characters</span></label><label class="f" id="w-code">Invite code<input id="a-code" autocomplete="off" autocapitalize="none" maxlength="40"></label><div id="w-ems"><p style="font-weight:600;margin-bottom:9px">Pick your emblem</p><div id="a-ems" role="group" aria-label="Pick your emblem"></div></div>
+<p id="a-err" role="alert" hidden></p><p id="a-ok" role="status" class="say2" hidden></p><button class="go" id="a-go"></button><p id="a-rules" class="soft sm"><a href="privacy.html">How your information is used</a></p><button type="button" class="lk" id="a-swap"></button><button type="button" class="lk" id="a-forgot" hidden>Forgot your password?</button></form></div></div></div>
+<dialog id="mod" aria-labelledby="mod-h"><div class="in2"><h2 id="mod-h" style="font-size:26px">Something not right?</h2><p class="soft">Report this to the person who runs the app, or hide everything this member posts.</p><button id="m-rep" class="go">Report this</button><button id="m-hide">Hide this member</button><button id="m-x">Close</button><p id="mod-t" role="status"></p></div></dialog>
+<script src="config.js"></script><script src="vendor/firebase.js"></script><script src="book.js"></script><script src="check.js"></script><script src="app.js"></script><script src="account.js"></script>
+</body></html>
