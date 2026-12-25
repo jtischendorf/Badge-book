@@ -13,7 +13,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const p2=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date;return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const nice=s=>{const [y,m,d]=String(s).split('-').map(Number);return y&&m&&d?new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
 const say=(t)=>{$('msg').hidden=!t;$('msgt').textContent=t||''};
-let tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4500)};
+let tt;const toast=(t,undo)=>{const e=$('toast');e.textContent=t;if(undo){const b=document.createElement('button');b.type='button';b.textContent='Undo';b.onclick=()=>{undo();e.hidden=true};e.append(b)}($('dlg').open?$('dlg'):document.body).append(e);e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?9000:4500)};
 // ---- state: P = my private records, M = everyone's shared record
 let P={},M={},uid=null,db=null,okP=false,okM=false,local=false,view='badges',open=null;
 const ready=()=>local||(okP&&okM);
@@ -76,16 +76,16 @@ function touch(b){head();for(const x of SH[b.id]?B.filter(z=>SH[z.id]===SH[b.id]
 function go(v){view=v;document.body.dataset.view=v;for(const s of['badges','patches','banner','club','profile']){$('v-'+s).hidden=s!==v;$('n-'+s).setAttribute('aria-current',s===v)}all();if(v==='profile')profile()}
 // ---- one badge
 function steps(b){const v=val(b);if(!b.unit)return'';
- return `<div><p style="font-weight:600;margin-bottom:6px">${v} of ${b.t} ${b.unit}${nk(b)!==b.id?' (this count is shared by related badges)':''}</p>${b.unit==='hours'||b.unit==='miles'?`<div id="num"><button data-add="-1" aria-label="One less">−</button><input type="number" id="nv" min="0" step="0.25" value="${v}" aria-label="${b.unit} so far"><button data-add="1" aria-label="One more">+</button></div>`:`<div id="boxes">${Array.from({length:b.t},(_,i)=>`<button data-n="${i+1}" class="${i<v?'on':''}" aria-pressed="${i<v}">${i+1}</button>`).join('')}</div>`}</div>`}
+ return `<div><p style="font-weight:600;margin-bottom:6px">${v} of ${b.t} ${b.unit}${nk(b)!==b.id?' (this count is shared by related badges)':''}</p>${b.unit==='hours'||b.unit==='miles'?`<div id="num"><button data-add="-1" aria-label="One less">−</button><input type="number" id="nv" min="0" step="0.25" value="${v}" aria-label="${b.unit} so far"><button data-add="1" aria-label="One more">+</button></div>`:`<div id="boxes">${Array.from({length:b.t},(_,i)=>`<button data-n="${i+1}" class="${i<v?'on':''}" aria-pressed="${i<v}">${i+1}</button>`).join('')}</div>`}${v?'<button data-clear style="margin-top:10px">Clear steps</button>':''}</div>`}
 function show(id){const b=by[id],r=rec(b);open=id;const ly=OWN.has(id);
- $('d').innerHTML=`<div class="hd"><div><h2 id="dt">${esc(b.name)}</h2><p class="soft">${esc(CAT[b.c][0])}, workbook page ${b.page}</p></div><button data-x>Close</button></div><p style="font-size:18px">${esc(b.goal)}</p>${b.sy?`<div class="tags">${[...b.sy].map(k=>`<span>${ic(k)} ${SY[k]}</span>`).join('')}</div>`:''}
+ $('d').innerHTML=`<div class="hd"><div><h2 id="dt">${esc(b.name)}</h2><p class="soft">${esc(CAT[b.c][0])}, workbook page ${b.page}</p></div><button data-x>Close</button></div>${r.done?`<div class="won2"><span>${ic('ok')} Earned ${esc(nice(r.done))}</span><button id="undo">Remove badge</button></div>`:''}<p style="font-size:18px">${esc(b.goal)}</p>${b.sy?`<div class="tags">${[...b.sy].map(k=>`<span>${ic(k)} ${SY[k]}</span>`).join('')}</div>`:''}
  ${ly?`<label class="f">Your goal<input type="text" id="f-goal" maxlength="200" value="${esc(r.goal)}"></label>`:''}${[...b.sy].some(y=>BK.patches.some(p=>p.rule==='books'&&p.symbol===y))?`<label class="f">Which book<input type="text" id="f-book" maxlength="200" value="${esc(r.book)}"></label>`:''}
  <div id="steps">${steps(b)}</div>
  ${r.done?`<label class="f">Earned on<input type="date" id="f-done" value="${esc(r.done)}" min="${BK.starts}" max="${BK.ends}"></label><label class="ck"><input type="checkbox" id="f-off" ${r.off?'checked':''}><span>Logged on the club's Merit Tracker</span></label>`:`<label class="ck"><input type="checkbox" id="f-plan" ${r.plan?'checked':''}><span>Save to My picks</span></label>`}
  <label class="f">Field notes, only you can see these<textarea id="f-note" rows="3" maxlength="4000">${esc(r.note)}</textarea></label>
  <label class="ck"><input type="checkbox" id="f-share" ${r.share===false?'':'checked'}><span>Show in the club feed when earned</span></label>
  <label class="f" id="sn" ${r.share===false?'hidden':''}>A line for the club (optional)<input type="text" id="f-snote" maxlength="280" value="${esc(r.snote)}"></label>
- ${r.done?'<button id="undo">Remove this badge</button>':'<button id="earn" class="go">I earned this badge</button>'}`;
+ ${r.done?'':'<button id="earn" class="go">I earned this badge</button>'}`;
  if(LOCK()){document.querySelectorAll('#d input,#d textarea,#steps button').forEach(e=>e.disabled=true);for(const k of['earn','undo'])$(k)?.remove()}
  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 let ft;const field=e=>{const k=e.id.slice(2),b=by[open];if(!b)return;const v=e.type==='checkbox'?e.checked:e.value;if(k==='done'&&(!v||!e.checkValidity()))return;if(rec(b)[k]===v)return;if(put(b.id,{[k]:v})){if(rec(b).done&&/^(share|snote|done)$/.test(k))share();touch(b);if(k==='share')$('sn').hidden=!v}};
@@ -95,11 +95,12 @@ $('d').addEventListener('change',e=>{if(e.target.id.startsWith('f-')){clearTimeo
 function setN(n){const b=by[open];n=Math.max(0,Math.min(9999,Math.round((n||0)*100)/100));if(put(nk(b),{n})){$('steps').innerHTML=steps(b);touch(b);if(n>=b.t&&!rec(b).done)toast('You reached the goal. Mark it earned when it feels right.')}}
 $('d').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const b=by[open];
  if('x'in t.dataset){$('dlg').close();return}
- if(t.dataset.n){const n=+t.dataset.n;setN(val(b)===n?n-1:n);$('boxes').children[n-1].focus();return}
+ if(t.dataset.n){const n=+t.dataset.n;setN(val(b)>=n?n-1:n);$('boxes').children[n-1].focus();return}
+ if('clear'in t.dataset){const was=val(b);setN(0);toast('Steps cleared.',()=>{if(put(nk(b),{n:was})){touch(b);if(open===b.id)$('steps').innerHTML=steps(b)}});return}
  if(t.dataset.add){const a=t.dataset.add;setN(val(b)+ +a);document.querySelector(`[data-add="${a}"]`).focus();return}
  if(t.id==='earn'){flush();const was=pats().map(x=>x[2]>=x[3]),n0=done().length;if(!put(b.id,{done:today()<BK.starts?BK.starts:today()>BK.ends?BK.ends:today(),at:Date.now(),nm:label(b),ic:BK.categories[b.c].icon}))return;share();touch(b);const n=done().length,p=pats().filter((x,i)=>x[2]>=x[3]&&!was[i]).map(x=>x[1]);$('dlg').close();toast((p.length?`Patch earned: ${p.join(' and ')}! `:'')+(rk(n)>rk(n0)?`You've reached ${RANK[rk(n)]}, with ${n} badges.`:`${label(b)} earned. That's ${n}.`));return}
- if(t.id==='undo'){flush();if(put(b.id,{done:null,off:false})){share();touch(b);show(b.id);toast('Badge removed. Your notes and progress are still here.')}}});
-$('dlg').addEventListener('close',()=>{flush();open=null});$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+ if(t.id==='undo'){flush();const was={...rec(b)},own=nk(b)===b.id;if(put(b.id,{done:null,off:false,...(own?{n:0}:{})})){share();open=null;$('dlg').close();touch(b);if(view!=='badges')all();toast(`${label(b)} removed.`,()=>{if(put(b.id,{done:was.done,at:was.at||Date.now(),off:!!was.off,...(own?{n:was.n||0}:{})})){share();touch(b);if(view!=='badges')all()}})}}});
+$('dlg').addEventListener('close',()=>{document.body.append($('toast'));flush();open=null});$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 // ---- page events
 document.querySelector('nav').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v){go(v);top_()}};
 const top_=()=>{const h=innerWidth<=700&&view!=='badges'?0:document.querySelector('header').offsetHeight+($('msg').hidden?0:$('msg').offsetHeight);if(scrollY>h)scrollTo(0,h)};
