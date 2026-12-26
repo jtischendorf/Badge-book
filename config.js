@@ -6,6 +6,5 @@ window.BADGE_CONFIG = {
     authDomain: "badge-book-6630a.firebaseapp.com",
     projectId: "badge-book-6630a",
     appId: "1:20506009155:web:de49d4c58cd6215e8c7ef6"
-  },
-  contactEmail: "tischendorfjames@gmail.com"
+  }
 };
