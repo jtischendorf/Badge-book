@@ -78,7 +78,8 @@ async function past() {
 }
 
 // ---- screens
-let mode = 'create';
+let mode = 'create', anyone = false;
+const joinRef = () => F.doc(fs, 'config', 'join'), codeBox = () => { const on = /create|finish/.test(mode) && !anyone; $('w-code').hidden = !on; $('a-code').disabled = !on || !live; if (mode === 'finish') $('a-p').textContent = anyone ? 'Add your name to finish joining.' : T.finish[1] };
 const T = {
   create: ['Create your account', 'Choose the name other members will see. Your email address stays private.', 'Create account', 'name email pass code ems'],
   signin: ['Welcome back', 'Sign in to open your badge book.', 'Sign in', 'email pass'],
@@ -93,6 +94,7 @@ function screen(m) {
   $('a-swap').textContent = m === 'create' ? 'I already have an account' : m === 'signin' ? 'Create an account' : m === 'finish' ? 'Use a different account' : 'Back to sign in';
   $('a-forgot').hidden = m !== 'signin'; $('a-rules').hidden = m !== 'create'; $('a-pass').value = ''; err(''); good('');
   if (!live) { $('a-pre').hidden = false; $('a-go').textContent = 'Try the preview'; $('a-swap').hidden = true }
+  codeBox(); if (live && /create|finish/.test(m)) F.getDocFromServer(joinRef()).then(s => { anyone = s.data()?.open === true; codeBox() }).catch(() => {});
 }
 const plain = e => ({'auth/email-already-in-use': 'That email already has an account. Try signing in.', 'auth/invalid-credential': "That email and password don't match.", 'auth/wrong-password': "That email and password don't match.", 'auth/user-not-found': "That email and password don't match.", 'auth/weak-password': 'Please choose a longer password.', 'auth/password-does-not-meet-requirements': 'Please choose a stronger password.', 'auth/invalid-email': 'Please check that email address.', 'auth/too-many-requests': 'Too many tries. Please wait a few minutes.', 'auth/network-request-failed': 'No connection. Check your internet and try again.', 'auth/user-disabled': 'This account has been turned off.', 'auth/operation-not-allowed': "Email sign-in isn't turned on yet. The owner needs to finish setup.", 'auth/admin-restricted-operation': "New accounts aren't open right now.", unavailable: 'No connection. Check your internet and try again.'}[e.code] || e.say || "That didn't work. Please try again.");
 $('a-ems').innerHTML = window.EMBLEMS('a-em');
@@ -128,7 +130,7 @@ async function enter(user) {
     try { if (m && await wait(shelf(), 6000)) return } catch (e) { console.error(e) }
     await start();
     if (!docs['members/' + uid]) docs['members/' + uid] = mineDoc({});
-    F.getDocFromServer(F.doc(fs, 'config', 'access')).then(s => { isOwner = true; ownerTools(s.data()?.code || '') }).catch(() => {});
+    F.getDocFromServer(F.doc(fs, 'config', 'access')).then(s => { isOwner = true; ownerTools(s.data()?.code || ''); return F.getDocFromServer(joinRef()) }).then(s => { anyone = s.data()?.open === true; showOpen() }).catch(() => {});
   }
   loaded = true; $('auth').hidden = true; document.body.classList.remove('locked'); opened(); fire(); signal();
   if (live) { past(); if (!docs['members/' + uid].at) setTimeout(() => send('members/' + uid, docs['members/' + uid]), 300) }
@@ -164,12 +166,14 @@ $('x-sure').addEventListener('submit', e => { e.preventDefault(); busy($('x-sure
 $('x-hid').onclick = () => { db.doc(priv() + '/settings').set({hidden: []}); $('x-hid').hidden = true; $('x-msg').textContent = 'Everyone is showing again.' };
 
 // ---- owner tools: only the owner's email can use these, and Firebase enforces that
+const showOpen = () => { $('o-open').checked = anyone; $('o-open').disabled = false; $('o-s').textContent = anyone ? 'On. Anyone who finds the link can join and see the badges.' : 'Off. New members need the invite code.' };
 function ownerTools(code) {
   const o = $('own'); o.hidden = false;
-  o.innerHTML = '<h2>Owner tools</h2><p class="soft">Only you can see this.</p><form id="o-c" style="padding:0;margin:0"><label class="f">Invite code<input type="text" id="o-code" maxlength="40" autocomplete="off" autocapitalize="none" required></label><button class="go">Save code</button></form><div><p style="font-weight:600">Workbooks</p><div id="o-w"></div></div><label class="f">Add or update a workbook (.json file)<input type="file" id="o-f" accept=".json,application/json"></label><p id="o-t" class="say2" role="status"></p><div class="tags"><button type="button" id="o-p">See members and reports</button></div><div id="o-l"></div>';
+  o.innerHTML = '<h2>Owner tools</h2><p class="soft">Only you can see this.</p><style>#own .sw{display:flex;gap:14px;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer}#own .sw small{display:block;font-weight:400;font-size:14px}input[role=switch]{appearance:none;width:52px;height:30px;min-height:0;border-radius:15px;background:var(--mauve);position:relative;flex:none;margin:0;cursor:pointer;border:0;padding:0}input[role=switch]::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}input[role=switch]:checked{background:var(--red)}input[role=switch]:checked::after{left:25px}@media(prefers-reduced-motion:reduce){input[role=switch]::after{transition:none}}</style><label class="sw"><span>Anyone can join without a code<small id="o-s"></small></span><input type="checkbox" role="switch" id="o-open" aria-describedby="o-s" disabled></label><form id="o-c" style="padding:0;margin:0"><label class="f">Invite code<input type="text" id="o-code" maxlength="40" autocomplete="off" autocapitalize="none" required></label><button class="go">Save code</button></form><div><p style="font-weight:600">Workbooks</p><div id="o-w"></div></div><label class="f">Add or update a workbook (.json file)<input type="file" id="o-f" accept=".json,application/json"></label><p id="o-t" class="say2" role="status"></p><div class="tags"><button type="button" id="o-p">See members and reports</button></div><div id="o-l"></div>';
   $('o-code').value = code; const say = t => $('o-t').textContent = t, row = (t, b) => { const p = document.createElement('p'); p.style.cssText = 'display:flex;gap:12px;align-items:center;justify-content:space-between;margin:8px 0;overflow-wrap:anywhere'; const s = document.createElement('span'); s.textContent = t; p.append(s); if (b) p.append(b); return p };
   const books = () => $('o-w').replaceChildren(...(shelved.length ? shelved.map(w => row(`${w.title}, ${w.starts} to ${w.ends}${w.id === BOOK ? ' (open now)' : w.starts > today() ? ' (coming up)' : ''}`)) : [row('None yet. Add the first one below.')])); books();
-  $('o-c').addEventListener('submit', async e => { e.preventDefault(); try { await F.setDoc(F.doc(fs, 'config', 'access'), {code: $('o-code').value.trim()}); say('Invite code saved. New members need it to join.') } catch (x) { console.error(x); say(plain(x)) } });
+  $('o-open').onchange = async e => { const v = e.target.checked; e.target.disabled = true; say(''); try { await F.setDoc(joinRef(), {open: v}); anyone = v } catch (x) { console.error(x); say(plain(x)) } showOpen(); $('o-open').focus() };
+  $('o-c').addEventListener('submit', async e => { e.preventDefault(); try { await F.setDoc(F.doc(fs, 'config', 'access'), {code: $('o-code').value.trim()}); say(anyone ? "Invite code saved. It isn't needed while anyone can join." : 'Invite code saved. New members need it to join.') } catch (x) { console.error(x); say(plain(x)) } });
   $('o-f').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; let b; try { b = JSON.parse(await f.text()) } catch { return say("That file couldn't be read as a workbook.") }
     const bad = window.checkWorkbook(b); if (bad.length) return say('Please fix this first: ' + bad.slice(0, 3).join('; '));
     b.version = Math.max(b.version, (shelved.find(x => x.id === b.id)?.version || 0) + 1); const at = d => F.Timestamp.fromDate(new Date(d + 'T00:00:00Z'));
@@ -177,7 +181,7 @@ function ownerTools(code) {
   $('o-p').onclick = async () => { try { const [m, r] = await Promise.all([F.getDocs(F.collection(fs, 'members')), F.getDocs(F.collection(fs, 'reports'))]), nm = {}; m.forEach(d => nm[d.id] = d.data().name);
     const btn = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.flex = 'none'; b.onclick = f; return b }, out = [];
     r.forEach(d => { const x = d.data(), p = row(`Report about ${nm[x.member] || 'a former member'}: ${x.body}`, btn('Done', async () => { await F.deleteDoc(d.ref); p.remove() })); out.push(p) }); if (!out.length) out.push(row('No reports.'));
-    m.forEach(d => { if (d.id === uid) return; const b = btn('Remove', async () => { if (b.textContent === 'Remove') { b.textContent = 'Tap again to remove'; return } try { await F.deleteDoc(F.doc(fs, 'books', BOOK, 'boards', d.id)); await F.deleteDoc(d.ref); p.remove(); say('Removed. Change the invite code so they can\'t rejoin.') } catch (x) { console.error(x); say(plain(x)) } }), p = row(d.data().name, b); out.push(p) }); $('o-l').replaceChildren(...out) } catch (x) { console.error(x); say(plain(x)) } };
+    m.forEach(d => { if (d.id === uid) return; const b = btn('Remove', async () => { if (b.textContent === 'Remove') { b.textContent = 'Tap again to remove'; return } try { await F.deleteDoc(F.doc(fs, 'books', BOOK, 'boards', d.id)); await F.deleteDoc(d.ref); p.remove(); say(anyone ? 'Removed. They can rejoin while anyone can join.' : 'Removed. Change the invite code so they can\'t rejoin.') } catch (x) { console.error(x); say(plain(x)) } }), p = row(d.data().name, b); out.push(p) }); $('o-l').replaceChildren(...out) } catch (x) { console.error(x); say(plain(x)) } };
 }
 
 // ---- report and hide
