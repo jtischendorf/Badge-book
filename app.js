@@ -125,6 +125,13 @@ function move(change,keep){const a=where(),wasList=inList(),p=view==='badges'?'h
  const step=a.v!==b.v||(inList()&&!wasList);hist(step?'pushState':'replaceState',{...b,p:step?p:history.state?.p,y:0});go(view);if(!keep)top_()}
 function back(){if(history.state?.p)history.back();else{reset();hist('replaceState',where());go('badges');top_()}}
 addEventListener('popstate',e=>{const x=e.state;if($('dlg').open){$('dlg').close();hist('pushState',{...where(),p:inList()?'home':undefined,y:scrollY});return}if(!x?.v)return;for(const i of FL)$(i).value=x[i]||'';go(x.v);scrollTo(0,x.y||0)});
+// Swipe right to go back, from anywhere on the screen. If the phone does its own back swipe, it cancels the touch and this stays out of the way.
+{let t=null,pops=0;addEventListener('popstate',()=>pops++);const tip=document.createElement('div');tip.id='swipe';tip.setAttribute('aria-hidden','true');tip.innerHTML=ARR;
+ const can=()=>!document.body.classList.contains('locked')&&($('dlg').open||(!document.querySelector('dialog[open]')&&(history.state?.p||inList()))),end=()=>{t=null;tip.remove()};
+ addEventListener('touchstart',e=>{end();const f=e.touches[0];if(e.touches.length>1||!can()||(e.target===document.activeElement&&e.target.matches('input,textarea')))return;t={x:f.clientX,y:f.clientY,p:pops,d:0}},{passive:true});
+ addEventListener('touchmove',e=>{if(!t)return;const f=e.touches[0],dx=f.clientX-t.x,dy=Math.abs(f.clientY-t.y);if(e.touches.length>1||(!t.on&&dy>12&&dy>dx))return end();if(dx>16&&dx>dy*1.5)t.on=1;if(!t.on)return;t.d=dx;
+  if(!tip.isConnected)($('dlg').open?$('dlg'):document.body).append(tip);const k=Math.max(0,Math.min(1,dx/80));tip.style.transform=`translateX(${-56+k*68}px)`;tip.classList.toggle('go',k===1)},{passive:true});
+ addEventListener('touchend',()=>{const hit=t?.on&&t.d>=80&&t.p===pops;end();if(!hit)return;if($('dlg').open)$('dlg').close();else back()});addEventListener('touchcancel',end)}
 document.querySelector('nav').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v)move(()=>{reset();view=v})};
 for(const i of['q','sy'])$(i).addEventListener('input',e=>{const el=e.target,v=el.value;el.value=history.state?.[el.id]||'';move(()=>el.value=v,true)});
 document.querySelector('main').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
